@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FlyNow Med-Corridor & Cyber-Twin</title>
+<style>
+:root{--bg:#0b1220;--pn:#121c30;--ink:#e6edf7;--mu:#8fa0bd;--ln:#223250;--ac:#22d3ee;--ok:#34d399;--wn:#fbbf24;--cr:#f87171;--bd:#1b2a47;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:light){:root{--bg:#f4f7fb;--pn:#fff;--ink:#0f1b2e;--mu:#5a6b85;--ln:#d6deea;--ac:#0891b2;--ok:#059669;--wn:#b45309;--cr:#dc2626;--bd:#e6edf6;color-scheme:light}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{padding:16px 16px 8px}h1{margin:0;font-size:20px}h1 span{color:var(--ac)}.sub{color:var(--mu);margin:2px 0 8px}
+.ban{background:var(--bd);border:1px solid var(--ln);border-left:3px solid var(--wn);padding:8px 10px;border-radius:8px;font-size:12px;color:var(--mu)}
+nav{display:flex;gap:6px;overflow-x:auto;padding:8px 16px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;border-bottom:1px solid var(--ln)}
+nav button{white-space:nowrap;background:var(--pn);color:var(--mu);border:1px solid var(--ln);border-radius:20px;padding:6px 12px;cursor:pointer;font:inherit}
+nav button.on{background:var(--ac);color:#04121a;border-color:var(--ac);font-weight:600}
+main{padding:16px;max-width:1100px;margin:auto}.view{display:none}.view.on{display:block;animation:f .25s}@keyframes f{from{opacity:0;transform:translateY(4px)}}
+h2{font-size:17px;margin:0 0 4px}.note{color:var(--mu);font-size:12px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:10px 12px}.card small{color:var(--mu);display:block;font-size:11px;text-transform:uppercase;letter-spacing:.4px}.card b{font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;align-items:center}
+button.a,select,input{font:inherit;border-radius:8px;border:1px solid var(--ln);background:var(--pn);color:var(--ink);padding:8px 12px}
+button.a{cursor:pointer;background:var(--ac);color:#04121a;border-color:var(--ac);font-weight:600}button.a.s{background:var(--pn);color:var(--ink);border-color:var(--ln)}button.a.d{background:var(--cr);border-color:var(--cr);color:#fff}
+input[type=number]{width:90px}.pill{display:inline-block;padding:1px 9px;border-radius:12px;font-size:12px;font-weight:600;border:1px solid}
+.ok{color:var(--ok)}.wn{color:var(--wn)}.cr{color:var(--cr)}.ne{color:var(--mu)}
+.box{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:12px;margin-bottom:12px}.sc{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--ln);vertical-align:top}th{color:var(--mu)}
+svg{width:100%;height:auto;display:block}.al{padding:6px 0;border-bottom:1px solid var(--ln)}.al:last-child{border:0}
+#demo{display:none;background:var(--bd);border:1px solid var(--ac);border-radius:10px;padding:10px 12px;margin:0 16px 8px}
+#exp{display:none;position:fixed;inset:0;background:#000a;z-index:20;padding:20px}#exp>div{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:14px;max-width:700px;margin:auto}
+textarea{width:100%;height:220px;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:8px;font:12px monospace}
+</style></head><body>
+<header><h1>FlyNow <span>Med-Corridor & Cyber-Twin</span></h1>
+<div class="sub">Digital Simulation Platform for Medical Aerial Logistics in Riyadh</div>
+<div class="ban">Independent concept demo. All data is simulated. Routes are conceptual and not approved for aviation operations. No integration with FlyNow aircraft, government systems or live data; no regulatory approval is claimed.</div></header>
+<div id="demo"></div>
+<nav id="nav"></nav>
+<main>
+<section class="view" id="v0"><h2>Mission Control</h2><p class="note">Central dashboard. Every indicator reads from one shared simulation state.</p>
+<div class="row"><button class="a" onclick="createM()">Create New Mission</button><button class="a" onclick="start()">Start Simulation</button><button class="a s" onclick="pause()">Pause Simulation</button><button class="a s" onclick="resetSim()">Reset Simulation</button><button class="a s" onclick="demo(0)">Executive Demo</button></div>
+<div class="grid" id="mc"></div><div class="box"><b>Active alerts</b><div id="alerts"></div></div></section>
+
+<section class="view" id="v1"><h2>Digital Twin & Air Corridor</h2><p class="note">Modular city view. Departure is the KAFD area; the layer can be replaced by the 3D KAFD twin model later. Distances are illustrative.</p>
+<div class="row"><label>Destination <select id="sel" onchange="setDest(this.value)"></select></label></div>
+<div class="box"><svg id="map" viewBox="0 0 600 320"></svg></div><div class="grid" id="tw"></div></section>
+
+<section class="view" id="v2"><h2>Medical Cargo Intelligence</h2><p class="note">Cargo: Medical Supplies. Data source: simulated. Thresholds depend on the cargo type and are configurable.</p>
+<div class="row"><label>Min °C <input type="number" id="tmin" value="2" onchange="cfg()"></label><label>Max °C <input type="number" id="tmax" value="8" onchange="cfg()"></label><button class="a d" onclick="spike()">Simulate Temperature Spike</button><button class="a s" onclick="resetT()">Reset Temperature</button></div>
+<div class="grid" id="cg"></div><div class="box"><b>Temperature history (simulated)</b><svg id="ch" viewBox="0 0 600 180"></svg></div>
+<div class="box" id="rec"></div><div class="box"><b>Alert history</b><div id="ah"></div></div></section>
+
+<section class="view" id="v3"><h2>Cyber Resilience Center</h2><p class="note">Software demonstrations only: no aircraft control, no real GPS interference, no network attacks. Incident response is shown as workflow guidance.</p>
+<div class="row"><button class="a" onclick="sim('gps')">Simulate GPS Anomaly</button><button class="a" onclick="sim('comm')">Simulate Communication Loss</button><button class="a" onclick="sim('auth')">Simulate Unauthorized Access</button><button class="a" onclick="sim('data')">Simulate Data Integrity Alert</button><button class="a s" onclick="resetSec()">Reset Security Scenarios</button></div>
+<div class="grid" id="cy"></div><div class="box" id="inc"></div></section>
+
+<section class="view" id="v4"><h2>Audit & Incident Log</h2><p class="note">Every simulation action creates an entry here.</p>
+<div class="row"><input id="q" placeholder="Search" oninput="rLog()"><select id="fs" onchange="rLog()"><option value="">All severities</option><option>Info</option><option>Warning</option><option>Critical</option></select><select id="ft" onchange="rLog()"><option value="">All types</option></select><button class="a s" onclick="clearLog()">Clear demo data</button><button class="a" onclick="exp()">Export CSV</button></div>
+<div class="box sc"><table><thead><tr><th>Time</th><th>ID</th><th>Type</th><th>Source</th><th>Severity</th><th>Description</th><th>Recommended action</th><th>Status</th></tr></thead><tbody id="lt"></tbody></table><div id="le" class="note"></div></div></section>
+
+<section class="view" id="v5"><h2>KSA Regulatory Readiness</h2><p class="note">Preliminary readiness self-assessment. Not an official audit, certification or regulatory approval.</p><div id="rd"></div></section>
+
+<section class="view" id="v6"><h2>ROI & Operational Efficiency</h2><p class="note">Initial values are illustrative assumptions, not verified operational results.</p>
+<div class="row"><label>Road transport (min) <input type="number" id="r1" value="42" oninput="roi()"></label><label>Flight time (min) <input type="number" id="r2" value="12" oninput="roi()"></label><label>Handling (min) <input type="number" id="r3" value="5" oninput="roi()"></label><button class="a s" onclick="useM()">Use selected route estimate</button></div>
+<div class="grid" id="ro"></div></section>
+</main>
+<div id="exp"><div><b>Incident report (CSV)</b><p class="note">Copy the text below to save the report.</p><textarea id="csv" readonly></textarea><div class="row"><button class="a" onclick="cp()">Copy</button><button class="a s" onclick="$('#exp').style.display='none'">Close</button></div></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const V=['Mission Control','Digital Twin & Air Corridor','Medical Cargo Intelligence','Cyber Resilience Center','Audit & Incident Log','KSA Regulatory Readiness','ROI & Operational Efficiency'];
+const D=[{n:'King Faisal Specialist Hospital',km:9,x:420,y:85},{n:'King Fahad Medical City',km:13,x:490,y:240},{n:'King Khalid University Hospital',km:20,x:555,y:150}];
+const P0={x:105,y:160},SPD=100;
+let S;
+function init(){S={m:null,st:'No Mission',run:false,p:0,t:5,d:0,comm:'Normal',nav:'Normal',cy:'Normal',dt:'Normal',log:[],n:0,last:null,h:[],ev:{}};}
+init();
+const dur=()=>D[S.d].km/SPD*60;
+function log(type,src,sev,desc,act){S.log.unshift({ts:new Date().toLocaleTimeString(),id:'INC-'+String(++S.n).padStart(3,'0'),type,src,sev,desc,act,status:sev==='Info'?'Closed':'Open'})}
+function createM(){S.m='MSN-'+(2600+Math.floor(Math.random()*400));S.st='Planned';S.p=0;S.run=false;S.h=[];S.t=5;log('Mission','Mission Control','Info','Mission '+S.m+' created: KAFD to '+D[S.d].n+' (simulated).','None');go(0);R()}
+function start(){if(!S.m)createM();if(S.p>=1){S.p=0}S.run=true;S.st='In Flight (simulated)';log('Mission','Simulation','Info','Simulation started for '+S.m+'. Cargo monitoring active.','None');R()}
+function pause(){if(!S.run)return;S.run=false;S.st='Paused';log('Mission','Simulation','Info','Simulation paused.','None');R()}
+function resetSim(){const l=S.log,n=S.n;init();S.log=l;S.n=n;log('Mission','Simulation','Info','Simulation reset to initial state.','None');R()}
+function setDest(i){S.d=+i;if(S.m&&!S.run&&S.p===0){}R()}
+function spike(){S.t=9;S.ev.t=1;log('Temperature Excursion','Cargo Sensor (sim)','Critical','Temperature reached 9°C, outside the '+rng()+' range (simulated).','Inspect cargo on arrival and follow the cold-chain deviation procedure.');R()}
+function resetT(){S.t=5;delete S.ev.t;log('Temperature Reset','Cargo Sensor (sim)','Info','Temperature returned to 5°C. Cargo condition restored.','None');R()}
+function cfg(){R()}
+const mn=()=>+$('#tmin').value,mx=()=>+$('#tmax').value,rng=()=>mn()+'–'+mx()+'°C';
+const SC={gps:['GPS Anomaly','Navigation (sim)','Warning','Navigation data integrity alert: position deviates from the expected corridor (simulated).','Escalate to approved operational safety procedures and verify position with an independent source.'],
+comm:['Communication Loss','Datalink (sim)','Critical','Command link lost for 14 seconds (simulated).','Follow the lost-link response workflow: confirm status, notify operations, apply the approved contingency procedure.'],
+auth:['Unauthorized Access','Access Control (sim)','Warning','Failed privileged login attempt from an unrecognized simulated source.','Review access permissions, rotate credentials and confirm MFA enforcement.'],
+data:['Data Integrity Alert','Telemetry feed (sim)','Warning','Checksum mismatch in a simulated telemetry batch.','Verify against a redundant source and quarantine affected records.']};
+function sim(k){const c=SC[k];if(k==='gps')S.nav='Warning';if(k==='comm')S.comm='Critical';if(k==='auth')S.cy='Warning';if(k==='data')S.dt='Warning';S.last={t:c[0],d:c[3],a:c[4],ts:new Date().toLocaleTimeString(),src:c[1]};log(c[0],c[1],c[2],c[3],c[4]);R()}
+function resetSec(){S.nav=S.comm=S.cy=S.dt='Normal';S.last=null;log('Security Reset','Cyber Center','Info','Security scenarios reset to normal.','None');R()}
+function clearLog(){S.log=[];S.n=0;R()}
+function cargoBad(){return S.t<mn()||S.t>mx()}
+function alerts(){const a=[];if(cargoBad())a.push(['Critical','Cargo temperature '+S.t+'°C outside '+rng()]);if(S.comm==='Critical')a.push(['Critical','Communication link lost']);if(S.nav==='Warning')a.push(['Warning','Navigation data integrity warning']);if(S.cy==='Warning')a.push(['Warning','Unauthorized access attempt']);if(S.dt==='Warning')a.push(['Warning','Telemetry data integrity warning']);return a}
+function risk(a){return a.some(x=>x[0]==='Critical')?'High':a.length?'Elevated':'Low'}
+const cl=v=>/^(Normal|Active|Low|Delivered)/.test(v)?'ok':/^(Warning|Elevated|Needs|Paused|Planned)/.test(v)?'wn':/^(Critical|High)/.test(v)?'cr':'ne';
+const card=(k,v)=>'<div class="card"><small>'+k+'</small><b class="'+cl(v)+'">'+v+'</b></div>';
+const plain=(k,v)=>'<div class="card"><small>'+k+'</small><b>'+v+'</b></div>';
+function R(){const a=alerts(),rk=risk(a),d=D[S.d],eta=S.m?((1-S.p)*dur()).toFixed(1)+' min':'—';
+$('#mc').innerHTML=plain('Mission ID',S.m||'None')+card('Mission status',S.st)+plain('Aircraft (simulation)',S.run?'Cruising (sim)':S.m?'Standby':'Idle')+card('Cargo condition',cargoBad()?'Needs Attention':'Normal')+card('Communication',S.comm)+card('Navigation',S.nav)+plain('Current route','KAFD → '+d.n)+plain('Est. delivery',eta)+plain('Active alerts',a.length)+card('Overall risk',rk);
+$('#alerts').innerHTML=a.length?a.map(x=>'<div class="al"><span class="'+cl(x[0])+'">'+x[0]+'</span> · '+x[1]+'</div>').join(''):'<div class="note">No active alerts.</div>';
+$('#tw').innerHTML=plain('Distance (illustrative)',d.km+' km')+plain('Flight duration (est.)',dur().toFixed(1)+' min at '+SPD+' km/h')+plain('Route status','Conceptual, not approved')+plain('Obstacles','2 towers (simulated)')+plain('Progress',Math.round(S.p*100)+'%');
+map();
+$('#cg').innerHTML=plain('Cargo type','Medical Supplies')+plain('Temperature',S.t.toFixed(1)+'°C')+plain('Required range',rng())+card('Sensor status',S.m?'Active':'Standby')+card('Cargo condition',cargoBad()?'Needs Attention':'Normal')+plain('Data source','Simulated');
+chart();$('#rec').innerHTML=cargoBad()?'<b class="cr">Critical temperature excursion.</b> Recommended action: inspect the cargo, quarantine the affected items and follow the cold-chain deviation procedure.':'<span class="ok">Cargo within range.</span> No action required.';
+$('#ah').innerHTML=S.log.filter(x=>x.source==='x'||/Temperature/.test(x.type)).map(x=>'<div class="al">'+x.ts+' · '+x.id+' · '+x.desc+'</div>').join('')||'<div class="note">No cargo alerts yet.</div>';
+$('#cy').innerHTML=card('Navigation',S.nav)+card('Communication',S.comm)+card('Cybersecurity',S.cy)+card('Data integrity',S.dt);
+$('#inc').innerHTML=S.last?'<b>'+S.last.t+'</b> <span class="note">'+S.last.ts+' · '+S.last.src+'</span><p>'+S.last.d+'</p><p><b>Recommended response:</b> '+S.last.a+'</p>':'<div class="note">No active security incident. Use the buttons above to run a simulated scenario.</div>';
+rLog();roi();}
+function map(){let h='';let s=7;const r=()=>(s=(s*9301+49297)%233280)/233280;
+for(let i=0;i<46;i++){const x=20+r()*560,y=15+r()*290,w=18+r()*26,ht=14+r()*24;if(x<190&&x>40&&y>90&&y<230)continue;h+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+ht+'" fill="var(--ln)" opacity=".7"/>'}
+for(let i=0;i<7;i++)h+='<rect x="'+(60+i%4*30)+'" y="'+(105+Math.floor(i/4)*50)+'" width="22" height="'+(40+i*5)+'" fill="var(--ac)" opacity=".55"/>';
+h+='<text x="60" y="95" fill="var(--ac)" font-size="11">KAFD (departure)</text>';
+h+='<rect x="250" y="120" width="26" height="26" fill="none" stroke="var(--cr)" stroke-dasharray="4"/><rect x="330" y="170" width="26" height="26" fill="none" stroke="var(--cr)" stroke-dasharray="4"/><text x="236" y="114" fill="var(--cr)" font-size="10">Tower (sim)</text>';
+D.forEach((d,i)=>{h+='<circle cx="'+d.x+'" cy="'+d.y+'" r="'+(i===S.d?7:4)+'" fill="'+(i===S.d?'var(--ok)':'var(--mu)')+'"/><text x="'+(d.x-50)+'" y="'+(d.y-12)+'" fill="var(--ink)" font-size="10">'+(i===S.d?d.n:'')+'</text>'});
+const d=D[S.d];h+='<path d="M'+P0.x+','+P0.y+' Q'+((P0.x+d.x)/2)+','+((P0.y+d.y)/2-60)+' '+d.x+','+d.y+'" fill="none" stroke="var(--ac)" stroke-width="2" stroke-dasharray="6 4"/>';
+const p=S.p,x=P0.x+(d.x-P0.x)*p,y=P0.y+(d.y-P0.y)*p-Math.sin(p*Math.PI)*30;
+if(S.m)h+='<circle cx="'+x+'" cy="'+y+'" r="7" fill="'+(S.comm==='Critical'?'var(--cr)':'var(--wn)')+'"/><text x="'+(x+10)+'" y="'+(y-8)+'" fill="var(--ink)" font-size="10">eCopter (sim)</text>';
+h+='<text x="10" y="312" fill="var(--mu)" font-size="10">Conceptual route. Not approved for actual aviation operations.</text>';$('#map').innerHTML=h}
+function chart(){const H=S.h.slice(-40),y=v=>170-(v+2)*13;let h='<rect x="40" y="'+y(mx())+'" width="550" height="'+(y(mn())-y(mx()))+'" fill="var(--ok)" opacity=".12"/>';
+[0,2,5,8,10].forEach(v=>h+='<text x="4" y="'+(y(v)+3)+'" fill="var(--mu)" font-size="10">'+v+'°</text>');
+if(H.length>1)h+='<polyline fill="none" stroke="var(--ac)" stroke-width="2" points="'+H.map((v,i)=>(40+i*(550/39))+','+y(v)).join(' ')+'"/>';else h+='<text x="200" y="90" fill="var(--mu)" font-size="12">Start the simulation to stream data</text>';$('#ch').innerHTML=h}
+function rLog(){const q=$('#q').value.toLowerCase(),fs=$('#fs').value,ft=$('#ft').value;
+const types=[...new Set(S.log.map(x=>x.type))];const cur=$('#ft').value;$('#ft').innerHTML='<option value="">All types</option>'+types.map(t=>'<option'+(t===cur?' selected':'')+'>'+t+'</option>').join('');
+const L=S.log.filter(x=>(!fs||x.sev===fs)&&(!ft||x.type===ft)&&(!q||JSON.stringify(x).toLowerCase().includes(q)));
+$('#lt').innerHTML=L.map(x=>'<tr><td>'+x.ts+'</td><td>'+x.id+'</td><td>'+x.type+'</td><td>'+x.src+'</td><td class="'+cl(x.sev==='Info'?'Normal':x.sev)+'">'+x.sev+'</td><td>'+x.desc+'</td><td>'+x.act+'</td><td>'+x.status+'</td></tr>').join('');
+$('#le').textContent=L.length?'':'No log entries. Run a simulation action to create one.'}
+function exp(){const e=s=>'"'+String(s).replace(/"/g,'""')+'"';$('#csv').value=['Timestamp,Incident ID,Type,Source,Severity,Description,Recommended Action,Status'].concat(S.log.map(x=>[x.ts,x.id,x.type,x.src,x.sev,x.desc,x.act,x.status].map(e).join(','))).join('\n');$('#exp').style.display='block'}
+function cp(){const t=$('#csv');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){try{document.execCommand('copy')}catch(_){}}}
+function roi(){const a=+$('#r1').value||0,f=+$('#r2').value||0,h=+$('#r3').value||0,t=f+h,s=a-t,p=a?s/a*100:0;
+$('#ro').innerHTML=plain('Road transport',a+' min')+plain('Aerial delivery (flight + handling)',t+' min')+card('Time saved',s>0?s+' min':s+' min (no saving)')+plain('Efficiency improvement',p.toFixed(1)+'%')+(S.m?plain('Mission '+S.m,'Route estimate '+dur().toFixed(1)+' min'):'')}
+function useM(){$('#r2').value=Math.round(dur());roi()}
+const RD={'NCA Cybersecurity Mapping':['Access management','Data encryption','Audit logging','Incident management','System protection'],'GACA Operational Readiness':['Aircraft requirements','Route permissions','Vertiport requirements','Operational permits','Aviation safety requirements'],'Data Governance':['Data classification','Data protection','Access permissions','Data retention']};
+const ST=['Not Assessed','In Progress','Evidence Required','Ready for Review'];
+const EV=[['Access control policy','Missing','IT Security'],['Encryption standard','Missing','IT Security'],['Incident response plan','Available','Operations'],['Route and permit documentation','Missing','Regulatory Affairs']];
+function sel(k){return '<select data-k="'+k+'" onchange="cnt()">'+ST.map(s=>'<option>'+s+'</option>').join('')+'</select>'}
+function rd(){let h='';for(const k in RD)h+='<div class="box"><b>'+k+'</b><table>'+RD[k].map(i=>'<tr><td>'+i+'</td><td>'+sel(k)+'</td></tr>').join('')+'</table></div>';
+h+='<div class="box sc"><b>Evidence Checklist</b><table><tr><th>Item</th><th>Evidence</th><th>Responsible</th><th>Review status</th></tr>'+EV.map(e=>'<tr><td>'+e[0]+'</td><td class="'+(e[1]==='Available'?'ok':'wn')+'">'+e[1]+'</td><td>'+e[2]+'</td><td>'+sel('ev')+'</td></tr>').join('')+'</table></div><div class="note" id="rc"></div>';$('#rd').innerHTML=h;cnt()}
+function cnt(){const a=[...document.querySelectorAll('#rd select')];$('#rc').textContent=a.filter(s=>s.value==='Ready for Review').length+' of '+a.length+' items ready for review. Preliminary self-assessment only.'}
+function go(i){document.querySelectorAll('.view').forEach((v,j)=>v.classList.toggle('on',i===j));document.querySelectorAll('#nav button').forEach((b,j)=>b.classList.toggle('on',i===j));scrollTo(0,0)}
+const DS=[['Create a mission from KAFD to a medical destination.',()=>{createM();go(0)}],['Start the simulation: the route animates and cargo monitoring becomes active.',()=>{start();go(1)}],['Simulate a temperature spike: cargo alert and log entry.',()=>{spike();go(2)}],['Simulate communication loss in the Cyber Resilience Center.',()=>{sim('comm');go(3)}],['Audit Log now holds both incidents; Mission Control risk is High.',()=>{go(4)}],['Review the illustrative efficiency estimate.',()=>{useM();go(6)}]];
+function demo(i){const el=$('#demo');if(i>=DS.length){el.style.display='none';go(0);return}el.style.display='block';
+el.innerHTML='<b>Executive demo · step '+(i+1)+' of '+DS.length+'</b><p style="margin:4px 0 8px">'+DS[i][0]+'</p><button class="a" onclick="DS['+i+'][0]&&DS['+i+'][1]();demo('+(i+1)+')">'+(i<DS.length-1?'Run step & continue':'Finish')+'</button> <button class="a s" onclick="$(\'#demo\').style.display=\'none\'">Exit demo</button>'}
+$('#nav').innerHTML=V.map((v,i)=>'<button onclick="go('+i+')">'+v+'</button>').join('');
+$('#sel').innerHTML=D.map((d,i)=>'<option value="'+i+'">'+d.n+'</option>').join('');
+rd();go(0);R();
+setInterval(()=>{if(!S.run)return;S.p=Math.min(1,S.p+0.0125);S.h.push(S.t+(Math.random()-.5)*.5);if(S.p>=1){S.run=false;S.st='Delivered (simulated)';log('Mission','Simulation','Info','Mission '+S.m+' completed (simulated).','None')}R()},500);
+</script></body></html>
